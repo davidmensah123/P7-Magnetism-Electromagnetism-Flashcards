@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P7: Magnetism & Electromagnetism Flashcards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .perspective {
+            perspective: 1000px;
+        }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .card-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col items-center p-4 md:p-8 font-sans text-slate-800">
+
+    <!-- Header Section -->
+    <header class="text-center mb-8 max-w-2xl">
+        <h1 class="text-3xl font-bold text-indigo-700 mb-2">P7: Magnetism & Electromagnetism Flashcards</h1>
+        <p class="text-lg text-slate-600 font-medium">GCSE Physics Revision</p>
+        <div class="mt-4 bg-white px-4 py-2 rounded-full inline-block shadow-sm border border-slate-200">
+            <span id="progress-text" class="font-semibold text-indigo-600">Card 1 of 20</span>
+        </div>
+    </header>
+
+    <!-- Main Flashcard Container -->
+    <main class="w-full max-w-xl">
+        <div class="perspective h-80 md:h-96 w-full mb-8">
+            <div id="card-inner" class="card-inner" onclick="flipCard()">
+                <!-- Front of Card -->
+                <div class="card-front bg-white border-2 border-indigo-100">
+                    <h2 id="card-term" class="text-2xl md:text-3xl font-bold text-slate-800">Magnetic Field</h2>
+                </div>
+                <!-- Back of Card -->
+                <div class="card-back bg-indigo-600 text-white">
+                    <p id="card-definition" class="text-lg md:text-xl leading-relaxed">The region around a magnet where a force acts on another magnet or on a magnetic material.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center justify-between gap-4">
+            <button onclick="prevCard()" class="flex-1 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-3 px-6 rounded-xl transition-all active:scale-95 shadow-sm">
+                Previous
+            </button>
+            <button onclick="shuffleCards()" class="p-3 bg-slate-200 hover:bg-slate-300 rounded-xl transition-colors" title="Shuffle Deck">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+            </button>
+            <button onclick="nextCard()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl transition-all active:scale-95 shadow-md">
+                Next
+            </button>
+        </div>
+
+        <!-- Instructions -->
+        <p class="text-center mt-8 text-slate-400 text-sm">
+            Click the card to flip. Use buttons or arrow keys to navigate.
+        </p>
+    </main>
+
+    <!-- Hidden Message Box (replaces alert) -->
+    <div id="msg-box" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full opacity-0 transition-opacity pointer-events-none">
+        End of deck! Starting over.
+    </div>
+
+    <script>
+        const flashcards = [
+            { term: "Magnetic Field", definition: "The region around a magnet where a force acts on another magnet or on a magnetic material (iron, steel, cobalt, nickel)." },
+            { term: "Permanent Magnet", definition: "A magnet that produces its own magnetic field and doesn't lose its magnetism easily." },
+            { term: "Induced Magnet", definition: "A material that becomes a magnet when it is placed in a magnetic field. Induced magnetism always causes a force of attraction." },
+            { term: "Magnetic Flux Density", definition: "A measure of the strength of a magnetic field. Measured in Tesla (T)." },
+            { term: "Solenoid", definition: "A coil of wire that produces a magnetic field when an electric current passes through it." },
+            { term: "Electromagnet", definition: "A solenoid with an iron core. The magnetic field is strengthened by the core and can be turned on and off." },
+            { term: "Motor Effect", definition: "When a conductor carrying a current is placed in a magnetic field, the magnet producing the field and the conductor exert a force on each other." },
+            { term: "Fleming's Left-Hand Rule", definition: "Used to find the direction of the force in the motor effect. Thumb = Force, First finger = Field (N to S), Second finger = Current (+ to -)." },
+            { term: "F = B I l", definition: "The formula for force on a conductor: Force (N) = Magnetic Flux Density (T) × Current (A) × Length (m)." },
+            { term: "Split-ring Commutator", definition: "A device used in DC motors to reverse the direction of the current every half turn, keeping the motor rotating in the same direction." },
+            { term: "Generator Effect", definition: "The induction of a potential difference (and current if the circuit is complete) in a wire which is moving relative to a magnetic field." },
+            { term: "Alternator", definition: "A generator that produces alternating current (AC) using slip rings and brushes." },
+            { term: "Dynamo", definition: "A generator that produces direct current (DC) using a split-ring commutator." },
+            { term: "Transformer", definition: "A device that can change the size of an alternating potential difference using two coils of wire joined by an iron core." },
+            { term: "Step-up Transformer", definition: "Increases the potential difference. It has more turns on the secondary coil than the primary coil." },
+            { term: "Step-down Transformer", definition: "Decreases the potential difference. It has fewer turns on the secondary coil than the primary coil." },
+            { term: "Transformer Equation", definition: "V_p / V_s = N_p / N_s. The ratio of potential differences equals the ratio of the number of turns on the coils." },
+            { term: "Iron Core", definition: "Used in transformers because it is easily magnetised and demagnetised, transferring the changing magnetic field between coils." },
+            { term: "Loudspeaker", definition: "Uses the motor effect to convert variations in current in electrical circuits into the pressure variations of sound waves." },
+            { term: "Microphone", definition: "Uses the generator effect to convert the pressure variations in sound waves into variations in current in electrical circuits." }
+        ];
+
+        let currentIndex = 0;
+        let isFlipped = false;
+
+        const cardInner = document.getElementById('card-inner');
+        const cardTerm = document.getElementById('card-term');
+        const cardDef = document.getElementById('card-definition');
+        const progressText = document.getElementById('progress-text');
+        const msgBox = document.getElementById('msg-box');
+
+        function updateCard() {
+            // Reset flip before changing content
+            isFlipped = false;
+            cardInner.classList.remove('card-flipped');
+            
+            // Short delay to allow flip animation to "hide" the swap
+            setTimeout(() => {
+                cardTerm.innerHTML = flashcards[currentIndex].term;
+                cardDef.innerHTML = flashcards[currentIndex].definition;
+                progressText.innerText = `Card ${currentIndex + 1} of ${flashcards.length}`;
+            }, 150);
+        }
+
+        function flipCard() {
+            isFlipped = !isFlipped;
+            cardInner.classList.toggle('card-flipped');
+        }
+
+        function nextCard() {
+            if (currentIndex < flashcards.length - 1) {
+                currentIndex++;
+                updateCard();
+            } else {
+                currentIndex = 0;
+                showMessage("End of deck! Starting over.");
+                updateCard();
+            }
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateCard();
+            }
+        }
+
+        function shuffleCards() {
+            for (let i = flashcards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [flashcards[i], flashcards[j]] = [flashcards[j], flashcards[i]];
+            }
+            currentIndex = 0;
+            showMessage("Deck shuffled!");
+            updateCard();
+        }
+
+        function showMessage(text) {
+            msgBox.innerText = text;
+            msgBox.style.opacity = "1";
+            setTimeout(() => {
+                msgBox.style.opacity = "0";
+            }, 2000);
+        }
+
+        // Keyboard navigation
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextCard();
+            } else if (e.key === 'ArrowLeft') {
+                prevCard();
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                flipCard();
+            }
+        });
+
+        // Initial call
+        updateCard();
+    </script>
+</body>
+</html>
